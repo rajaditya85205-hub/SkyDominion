@@ -16,7 +16,8 @@ const gameState = {
     timeAlive: 0,
     isPaused: false,
     isGameOver: false,
-    gameStarted: false
+    gameStarted: false,
+    magnetRadius: 100
 };
 
 /**
@@ -49,6 +50,13 @@ function initGame() {
         }
         if (e.key.toLowerCase() === 'q' && gameState.isGameOver) {
             location.reload();
+        }
+
+        // Upgrade selection (1, 2, 3)
+        if (xpSystem.showUpgradeMenu) {
+            if (e.key === '1') xpSystem.selectUpgrade(0);
+            if (e.key === '2') xpSystem.selectUpgrade(1);
+            if (e.key === '3') xpSystem.selectUpgrade(2);
         }
     });
 
@@ -89,6 +97,17 @@ function gameLoop() {
  */
 function update(deltaTime) {
     if (gameState.isGameOver) return;
+
+    // Allow pause even during upgrade menu
+    if (input.isKeyPressed(' ')) {
+        // Handled in keydown
+    }
+
+    if (xpSystem.showUpgradeMenu) {
+        gameState.isPaused = true;
+        return;
+    }
+
     if (gameState.isPaused) return;
 
     gameState.timeAlive += deltaTime;
@@ -109,11 +128,28 @@ function update(deltaTime) {
     // Update bullets
     bullets.update(deltaTime);
 
+    // Update powerups
+    powerups.update(deltaTime, player ? player.x : 0);
+
     // Update particles
     particles.update(deltaTime);
 
+    // Update XP system
+    xpSystem.update(deltaTime);
+
     // Update collision detection
     collision.update();
+
+    // Check powerup collection
+    if (player && player.alive) {
+        for (const pu of powerups.getPowerUps()) {
+            const playerBounds = player.getBounds();
+            const puBounds = pu.getBounds();
+            if (checkAABBCollision(playerBounds, puBounds)) {
+                powerups.collect(pu, player);
+            }
+        }
+    }
 
     // Update HUD
     hud.update(deltaTime);
@@ -138,10 +174,14 @@ function draw() {
 
     enemies.draw(ctx);
     bullets.draw(ctx);
+    powerups.draw(ctx);
     particles.draw(ctx);
 
     // Draw HUD on top
     hud.draw(ctx);
+
+    // Draw upgrade menu if active
+    xpSystem.drawUpgradeMenu(ctx);
 }
 
 /**
@@ -154,6 +194,7 @@ function resetGame() {
     gameState.timeAlive = 0;
     gameState.isPaused = false;
     gameState.isGameOver = false;
+    gameState.magnetRadius = 100;
 
     hud.isPaused = false;
 
@@ -161,6 +202,14 @@ function resetGame() {
     bullets.clearAll();
     enemies.clearAll();
     particles.particles = [];
+    powerups.clearAll();
+
+    // Reset XP system
+    xpSystem.xp = 0;
+    xpSystem.level = 1;
+    xpSystem.xpToLevel = 100;
+    xpSystem.totalXP = 0;
+    xpSystem.showUpgradeMenu = false;
 
     // Create new player
     player = new Player(gameWidth / 2, gameHeight - 80);

@@ -44,12 +44,20 @@ class CollisionManager {
                     bullet.active = false;
 
                     // Award points
-                    gameState.score += 10 * player.damage;
+                    let score = 10 * player.damage;
+                    if (bullet.isCritical) {
+                        score *= 1.5;
+                    }
+                    gameState.score += Math.ceil(score);
 
                     // Check if enemy died
                     if (!enemy.active) {
                         gameState.score += 100;
-                        gameState.coins += enemy.coins;
+                        let coins = enemy.coins;
+                        if (powerups.activePowerUps[POWERUP_TYPES.COIN_BOOST]) {
+                            coins *= 2;
+                        }
+                        gameState.coins += coins;
                         gameState.kills++;
                     }
 

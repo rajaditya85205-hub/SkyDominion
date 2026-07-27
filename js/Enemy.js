@@ -32,6 +32,7 @@ class Enemy {
         this.waveTimer = 0;
         this.active = true;
         this.coins = randomInt(5, 15);
+        this.xpValue = randomInt(10, 30);
     }
 
     update(deltaTime) {
@@ -99,6 +100,14 @@ class Enemy {
     die() {
         this.active = false;
         particles.createExplosion(this.x, this.y, 15, '#ff6b00');
+
+        // Drop powerup occasionally
+        if (Math.random() < 0.25) {
+            powerups.spawn(this.x, this.y);
+        }
+
+        // Give XP
+        xpSystem.addXP(this.xpValue);
     }
 
     getBounds() {

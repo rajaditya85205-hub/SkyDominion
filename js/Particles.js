@@ -79,6 +79,30 @@ class ParticleSystem {
         }
     }
 
+    createLaserFlash(x, y, count = 5) {
+        for (let i = 0; i < count; i++) {
+            const angle = randomFloat(0, Math.PI * 2);
+            const speed = randomFloat(150, 250);
+            const vx = Math.cos(angle) * speed;
+            const vy = Math.sin(angle) * speed;
+            const life = randomFloat(0.2, 0.4);
+            const size = randomFloat(2, 4);
+
+            this.particles.push(new Particle(x, y, vx, vy, life, '#ff0000', size));
+        }
+    }
+
+    createMissileSmoke(x, y, count = 3) {
+        for (let i = 0; i < count; i++) {
+            const vx = randomFloat(-30, 30);
+            const vy = randomFloat(-50, -20);
+            const life = randomFloat(0.3, 0.6);
+            const size = randomFloat(3, 6);
+
+            this.particles.push(new Particle(x, y, vx, vy, life, '#888888', size));
+        }
+    }
+
     update(deltaTime) {
         for (let i = this.particles.length - 1; i >= 0; i--) {
             this.particles[i].update(deltaTime);

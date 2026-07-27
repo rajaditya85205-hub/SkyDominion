@@ -18,7 +18,11 @@ class Player {
         this.speed = 300;
         this.damage = 1;
         this.fireRate = 5; // bullets per second
+        this.criticalChance = 0.1; // 10% chance
         this.alive = true;
+
+        // Weapon system
+        this.currentWeapon = new Weapon(WEAPON_TYPES.NORMAL);
 
         // State
         this.vx = 0;
@@ -26,6 +30,14 @@ class Player {
         this.shootTimer = 0;
         this.damageFlash = 0;
         this.invincibilityTimer = 0;
+    }
+
+    switchWeapon(weaponType) {
+        if (this.currentWeapon.type === weaponType) {
+            this.currentWeapon.upgrade();
+        } else {
+            this.currentWeapon = new Weapon(weaponType);
+        }
     }
 
     update(deltaTime) {
@@ -58,7 +70,7 @@ class Player {
         this.x = clamp(this.x, this.width / 2, gameWidth - this.width / 2);
         this.y = clamp(this.y, this.height / 2, gameHeight - 20);
 
-        // Auto-shoot
+        // Auto-shoot with current weapon
         this.shootTimer += deltaTime;
         const shootInterval = 1 / this.fireRate;
         if (this.shootTimer >= shootInterval) {
@@ -72,12 +84,7 @@ class Player {
     }
 
     shoot() {
-        // Center bullet
-        bullets.firePlayerBullet(this.x, this.y - this.height / 2, 0, -500, this.damage);
-        
-        // Side bullets (offset pattern)
-        bullets.firePlayerBullet(this.x - 8, this.y - this.height / 2, -30, -480, this.damage);
-        bullets.firePlayerBullet(this.x + 8, this.y - this.height / 2, 30, -480, this.damage);
+        this.currentWeapon.shoot(this.x, this.y, bullets);
     }
 
     draw(ctx) {
